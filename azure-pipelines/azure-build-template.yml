@@ -8,10 +8,14 @@ parameters:
   default: false
 
 steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchTags: true
+
   - task: UsePythonVersion@0
     inputs:
-      versionSpec: '${{parameters.pythonVersion}}'
-    displayName: 'Use Python ${{parameters.pythonVersion}}'     
+      versionSpec: "${{parameters.pythonVersion}}"
+    displayName: "Use Python ${{parameters.pythonVersion}}"
 
   - ${{ if eq(parameters.buildWheel, true) }}:
     - bash: |
@@ -35,12 +39,11 @@ steps:
       python -m pip install --upgrade pip
       pip install artifacts-keyring --no-input
       set ARTIFACTS_KEYRING_NONINTERACTIVE_MODE=true
-      pip config set global.index-url https://system:$(System.AccessToken)@pkgs.dev.azure.com/almprtnrs/_packaging/almpAssets/pypi/simple/
+      pip config set global.index-url https://system:$(System.AccessToken)@$(feedUrl)
       pip install -r ./msi_build_requirements.txt
       export AHJO_MSI_TARGET_TYPE=${{parameters.MsiTargetType}}
-      python ./msi_build.py bdist_msi  
-      for file in dist/*.msi; do mv "$file" "${file%.msi}-${AHJO_MSI_TARGET_TYPE}.msi"; done
-    displayName: "Build release artifacts"
+      python ./msi_build.py build_exe
+    displayName: "Build the executable"
 
   - task: UseDotNet@2
     displayName: 'Use .NET SDK 10.x'
@@ -59,14 +62,30 @@ steps:
   - task: AzureCLI@2
     inputs:
       azureSubscription: Az-signprod
-      scriptType: 'bash'
-      scriptLocation: 'inlineScript'
+      scriptType: "bash"
+      scriptLocation: "inlineScript"
+      inlineScript: |
+        find D:/a/1/s/build -type f \( -name "*.exe" -o -name "*.dll" \) -print0 | xargs -0 AzureSignTool sign -s -d "Ahjo" -kvu "$(kvURI)" -kvm -kvt $(TenantId) -kvc $(certName) -tr "http://ts.ssl.com" -td sha256
+    displayName: Sign executables and DLLs with cert from AzureKeyVault
+
+  - bash: |
+      set -ex
+      source venv_msi_build/scripts/activate
+      export AHJO_MSI_TARGET_TYPE=${{parameters.MsiTargetType}}
+      python ./msi_build.py bdist_msi --skip-build
+      for file in dist/*.msi; do mv "$file" "${file%.msi}-${AHJO_MSI_TARGET_TYPE}.msi"; done
+    displayName: "Build the MSI"
+
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: Az-signprod
+      scriptType: "bash"
+      scriptLocation: "inlineScript"
       inlineScript: |
         AzureSignTool sign -d "Ahjo" -kvu "$(kvURI)" -kvm -kvt $(TenantId) -kvc $(certName) -tr "http://ts.ssl.com" -td sha256 D:/a/1/s/dist/*.msi
-    displayName: Sign files with cert from AzureKeyVault
+    displayName: Sign MSI files with cert from AzureKeyVault
 
   - task: PublishPipelineArtifact@1
     inputs:
-      targetPath: 'dist'
+      targetPath: "dist"
     displayName: Publish msi-file as a pipeline artifact
-
