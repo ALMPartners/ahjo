@@ -597,6 +597,19 @@ def to_csv(context):
     Use --query to pass the query from cli, --filepath to pass a file path to a file containing a query or --table and --schema to pass a table name.
     If no output path is provided, the file will be saved to the current working directory with a timestamp.
     """
+
+    def format_csv_value(value):
+        """Format a query result value for csv output.
+
+        BIT columns are returned as Python booleans and binary columns as bytes,
+        so they are written in their SQL representation instead of True/False and b'...'.
+        """
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, (bytes, bytearray, memoryview)):
+            return "0x" + bytes(value).hex().upper()
+        return value
+
     query = context.get_cli_arg("query")
     file = context.get_cli_arg("filepath")
     schema_name = context.get_cli_arg("schema")
@@ -636,7 +649,9 @@ def to_csv(context):
 
     with open(output_path, "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, delimiter=";")
-        writer.writerows(result)
+        writer.writerows(
+            [format_csv_value(value) for value in row] for row in result
+        )
 
 
 @action()
