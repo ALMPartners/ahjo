@@ -1,0 +1,23 @@
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '$(pythonVersion)'
+    displayName: 'Use Python $(pythonVersion)'
+    
+  - task: DownloadPipelineArtifact@2
+    inputs:
+      artifactName: "wheel"
+      targetPath: '$(Pipeline.Workspace)/Artifacts'
+    displayName: "Download wheel Artifacts"
+
+  - task: TwineAuthenticate@1
+    inputs:
+      artifactFeed: 'almpAssets'
+    displayName: 'Authenticate to Artifacts with Twine'
+
+  - bash: |
+      set -ex
+      pip install twine keyring artifacts-keyring
+      ahjo_wheel=$(ls "$PIPELINE_WORKSPACE"/Artifacts/ahjo*.whl | sort -r | head -n 1)
+      twine upload -r almpAssets --config-file "$PYPIRC_PATH" "$ahjo_wheel" --verbose
+    displayName: 'Upload ahjo wheel to Artifacts'

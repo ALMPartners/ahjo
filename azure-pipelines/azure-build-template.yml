@@ -3,12 +3,30 @@ parameters:
   type: string
 - name: MsiTargetType
   type: string
+- name: buildWheel
+  type: boolean
+  default: false
 
 steps:
   - task: UsePythonVersion@0
     inputs:
       versionSpec: '${{parameters.pythonVersion}}'
     displayName: 'Use Python ${{parameters.pythonVersion}}'     
+
+  - ${{ if eq(parameters.buildWheel, true) }}:
+    - bash: |
+        set -ex
+        python -m venv venv_wheel_build
+        source venv_wheel_build/scripts/activate
+        python -m pip install --upgrade pip build
+        python -m build --wheel --outdir "$(Build.ArtifactStagingDirectory)/wheel"
+      displayName: "Build wheel"
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)/wheel'
+        artifact: 'wheel'
+      displayName: Publish wheel as a pipeline artifact
 
   - bash: |
       set -ex
@@ -22,7 +40,7 @@ steps:
       export AHJO_MSI_TARGET_TYPE=${{parameters.MsiTargetType}}
       python ./msi_build.py bdist_msi  
       for file in dist/*.msi; do mv "$file" "${file%.msi}-${AHJO_MSI_TARGET_TYPE}.msi"; done
-    displayName: "Build release artefacts"
+    displayName: "Build release artifacts"
 
   - task: UseDotNet@2
     displayName: 'Use .NET SDK 10.x'

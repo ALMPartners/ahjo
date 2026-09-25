@@ -30,6 +30,7 @@ stages:
         parameters: # Parameters the job needs
           pythonVersion: "3.13"
           MsiTargetType: "user" # User or system
+          buildWheel: true # Build and publish the wheel
 
     - job: BuildForSystem # System name for job
       displayName: Build system installer # Display name for job
@@ -84,7 +85,7 @@ stages:
     - template: 'azure-pipelines/azure-scan-template.yml'
 
 - stage: Release
-  displayName: Trigger MPA release flows
+  displayName: Ahjo Release
   trigger: manual
   jobs:
     - job: TriggerMPA
@@ -95,3 +96,14 @@ stages:
       timeoutInMinutes: 15
       steps:
       - template: 'azure-pipelines/MPA-trigger-template.yml'
+
+    - job: PublishWheel
+      displayName: Publish Python wheel
+      pool:
+        name: Azure Pipelines
+        vmImage: 'windows-latest'
+      timeoutInMinutes: 25
+      steps:
+      - template: 'azure-pipelines/azure-artifacts-feed-publish.yml'
+        parameters:
+          pythonVersion: "3.13"
