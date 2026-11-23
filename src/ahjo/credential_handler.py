@@ -36,7 +36,7 @@ def lookup_from_file(key: str, filename: str) -> Union[str, None]:
     """
     if not Path(filename).is_file():
         return None
-    with open(filename, "r") as f:
+    with open(filename, "r", encoding="utf-8") as f:
         for line in f:
             try:
                 linekey, val = line.split("=", 1)
@@ -53,7 +53,7 @@ def store_to_file(key: str, val: str, filename: str):
     """
     if not Path(filename).parent.exists():
         Path(filename).parent.mkdir(parents=True, exist_ok=True)
-    with open(filename, "a+") as f:
+    with open(filename, "a+", encoding="utf-8") as f:
         f.writelines(str(key) + "=" + str(val))
 
 

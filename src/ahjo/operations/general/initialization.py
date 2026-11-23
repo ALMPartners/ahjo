@@ -121,6 +121,6 @@ def populate_project(root_path: str, dir_dict: str):
             populate_project(object_path, dir_dict[key])
         elif isinstance(dir_dict[key], str):
             if dir_dict[key] == "empty file":
-                open(object_path, "a").close()
+                open(object_path, "a", encoding="utf-8").close()
             else:
                 copyfile(path.join(AHJO_PATH, dir_dict[key]), object_path)

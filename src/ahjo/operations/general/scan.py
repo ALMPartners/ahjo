@@ -113,7 +113,7 @@ class AhjoScan:
             return
 
         if not scan_rules_file_exists:
-            with open(scan_rules_file, "w") as stream:
+            with open(scan_rules_file, "w", encoding="utf-8") as stream:
                 yaml.dump(
                     [
                         {
@@ -158,7 +158,7 @@ class AhjoScan:
             logger.info(f"Config file for scan rules initialized: {scan_rules_file}")
 
         if not scan_ignore_file_exists:
-            with open(scan_ignore_file, "w") as stream:
+            with open(scan_ignore_file, "w", encoding="utf-8") as stream:
                 yaml.dump(
                     [
                         {
@@ -241,7 +241,7 @@ class AhjoScan:
         for git_file in git_files:
 
             try:  # Load file content
-                with open(git_file, "r") as f:
+                with open(git_file, "r", encoding="utf-8") as f:
                     file_content = f.read()
             except:
                 logger.debug(f"Failed to load file: {git_file}")
@@ -585,7 +585,7 @@ class AhjoScan:
         ignored_items = {}
         if os.path.exists(file_path) and os.path.isfile(file_path):
             try:
-                with open(file_path, "r") as stream:
+                with open(file_path, "r", encoding="utf-8") as stream:
                     ignored_items_yaml = yaml.load(stream, Loader=yaml.CLoader)
 
                 if ignored_items_yaml is not None and len(ignored_items_yaml) > 0:
@@ -630,7 +630,7 @@ class AhjoScan:
                 for match in matches[file][search_rule]:
                     if match not in ignored_items[file]["matches"]:
                         ignored_items[file]["matches"].append(match.strip())
-        with open(self.ignore_config_path, "w") as stream:
+        with open(self.ignore_config_path, "w", encoding="utf-8") as stream:
             yaml.dump(
                 [
                     {**{"file_path": file}, **ignored_items[file]}

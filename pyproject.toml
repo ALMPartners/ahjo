@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools ~= 84.0.0", "wheel ~= 0.48.0", "setuptools_scm[toml] ~= 10.3.2"]
+requires = ["setuptools ~= 84.2.0", "wheel ~= 0.48.0", "setuptools_scm[toml] ~= 10.3.2"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
@@ -17,10 +17,10 @@ dynamic = ["version"]
 classifiers = [
     "Intended Audience :: Developers",
     "Topic :: Database",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14"
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15"
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "alembic ~= 1.20.0",
     "pyparsing ~= 3.3.0",
@@ -28,21 +28,21 @@ dependencies = [
     "PyYAML ~= 6.0.0",
     "lark ~= 1.3.0",
     "networkx ~= 3.7.0",
-    "pydantic ~= 2.13.0",
+    "pydantic ~= 2.14.0",
 ]
 
 [project.urls]
 Repository = "https://github.com/ALMPartners/ahjo"
 
 [project.optional-dependencies]
-mssql = ["pyodbc ~= 5.3.0"]
-azure = ["azure-identity ~= 1.25.0"]
-comparison = ["polars ~= 1.44.0"]
+mssql = ["pyodbc ~= 5.5.0"]
+azure = ["azure-identity ~= 1.27.0"]
+comparison = ["polars ~= 2.1.0"]
 dev = [
-    "black ~= 26.5.0",
-    "pre-commit ~= 4.6.0",
-    "pytest ~= 9.1.0",
-    "tox ~= 4.64.0"
+    "black ~= 26.10.0",
+    "pre-commit ~= 4.7.0",
+    "pytest ~= 9.2.0",
+    "tox ~= 4.67.0"
 ]
 
 [project.scripts]

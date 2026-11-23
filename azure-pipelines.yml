@@ -28,7 +28,7 @@ stages:
       steps: # What steps the job includes. These are fetched from a job-template-file or can be defined on to the main file here (not recommended)
       - template: 'azure-pipelines/azure-build-template.yml' # Path to template file
         parameters: # Parameters the job needs
-          pythonVersion: "3.13"
+          pythonVersion: "3.14"
           MsiTargetType: "user" # User or system
           buildWheel: true # Build and publish the wheel
 
@@ -41,7 +41,7 @@ stages:
       steps: # What steps the job includes. These are fetched from a job-template-file or can be defined on to the main file here (not recommended)
       - template: 'azure-pipelines/azure-build-template.yml' # Path to template file
         parameters: # Parameters the job needs
-          pythonVersion: "3.13"
+          pythonVersion: "3.14"
           MsiTargetType: "system" # User or system
 
 - stage: MSITest
@@ -106,4 +106,4 @@ stages:
       steps:
       - template: 'azure-pipelines/azure-artifacts-feed-publish.yml'
         parameters:
-          pythonVersion: "3.13"
+          pythonVersion: "3.14"

@@ -304,7 +304,7 @@ def create_dependency_graph(
 
         for file_path in files:
 
-            with open(file_path, "r") as file:
+            with open(file_path, "r", encoding="utf-8") as file:
                 sql_script_str = file.read()
 
             sql_script_str = remove_comments_from_sql_string(sql_script_str)
